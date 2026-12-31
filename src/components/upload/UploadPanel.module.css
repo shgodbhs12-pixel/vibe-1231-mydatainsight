@@ -1,0 +1,59 @@
+.panel {
+  display: grid;
+  gap: 16px;
+}
+
+.dropzone {
+  composes: glass glass-panel from global;
+  --tint: var(--lavender);
+  border-style: dashed;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.dragging {
+  --tint: var(--mint);
+  background: rgb(169 221 191 / 0.18);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.help,
+.status {
+  color: var(--muted);
+}
+
+.uploadButton {
+  composes: glass glass-button from global;
+  --tint: var(--lavender);
+  margin-top: 12px;
+}
+
+.uploadButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.issues {
+  composes: glass glass-panel from global;
+  --tint: var(--pink);
+  color: var(--danger);
+}
+
+.issues h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.issues ul {
+  margin: 0;
+  padding-left: 18px;
+}

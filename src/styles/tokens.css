@@ -1,0 +1,50 @@
+:root {
+  --bg: #e7e8ec;
+  --ink: #24262d;
+  --lavender: #aeb4f5;
+  --mint: #a9ddbf;
+  --peach: #ffc59a;
+  --pink: #f2afd0;
+  --panel: rgb(255 255 255 / 0.42);
+  --line: rgb(255 255 255 / 0.72);
+  --danger: #9b2c2c;
+  --muted: #4b5160;
+  --focus: #4b55b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  color: var(--ink);
+  font-family: Pretendard, "Malgun Gothic", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 15% 20%, rgb(174 180 245 / 0.22), transparent 35%),
+    radial-gradient(circle at 85% 75%, rgb(255 197 154 / 0.18), transparent 35%),
+    radial-gradient(circle at 70% 15%, rgb(242 175 208 / 0.14), transparent 30%),
+    var(--bg);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

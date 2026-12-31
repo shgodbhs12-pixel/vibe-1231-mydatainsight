@@ -1,0 +1,109 @@
+.panel {
+  display: grid;
+  gap: 16px;
+}
+
+.header h2 {
+  margin: 0 0 6px;
+}
+
+.header p,
+.empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.consent {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.example {
+  composes: glass glass-button from global;
+  --tint: var(--lavender);
+  min-height: 36px;
+  padding: 0 12px;
+}
+
+.example:disabled,
+.askButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form {
+  display: grid;
+  gap: 10px;
+}
+
+.input {
+  composes: glass from global;
+  --tint: var(--lavender);
+  width: 100%;
+  min-height: 88px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  resize: vertical;
+  font: inherit;
+}
+
+.askButton {
+  composes: glass glass-button from global;
+  --tint: var(--lavender);
+  justify-self: end;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.history {
+  display: grid;
+  gap: 12px;
+}
+
+.card {
+  composes: glass glass-panel from global;
+  --tint: var(--lavender);
+  padding: 14px 16px;
+}
+
+.card p {
+  margin: 0 0 8px;
+}
+
+.question {
+  font-weight: 700;
+}
+
+.card ul,
+.rank ol {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.rank {
+  margin-top: 10px;
+}
+
+.rank strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}

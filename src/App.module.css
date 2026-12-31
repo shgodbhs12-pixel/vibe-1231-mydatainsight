@@ -1,0 +1,155 @@
+.app {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 16px 32px;
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  composes: glass glass-panel from global;
+  --tint: var(--lavender);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: start;
+}
+
+.header h1 {
+  margin: 0 0 6px;
+}
+
+.header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.toggle {
+  composes: glass from global;
+  --tint: var(--pink);
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px 0 10px;
+  border-radius: 9999px;
+  font-weight: 700;
+}
+
+.toggle input {
+  appearance: none;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.45);
+  box-shadow: inset 0 1px 3px rgb(50 55 80 / 0.12);
+  position: relative;
+  cursor: pointer;
+}
+
+.toggle input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.95);
+  box-shadow:
+    inset 0 1px 2px #fff,
+    0 4px 10px rgb(50 55 80 / 0.16);
+  transition: transform 0.18s ease;
+}
+
+.toggle input:checked {
+  background: color-mix(in srgb, var(--pink) 55%, white);
+}
+
+.toggle input:checked::after {
+  transform: translateX(22px);
+}
+
+.tabs {
+  composes: glass from global;
+  --tint: var(--lavender);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 9999px;
+}
+
+.tab,
+.activeTab {
+  composes: glass glass-button from global;
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.tab {
+  --tint: var(--lavender);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.activeTab {
+  --tint: var(--lavender);
+  font-weight: 700;
+  background: rgb(255 255 255 / 0.38);
+}
+
+.tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.main,
+.placeholder {
+  composes: glass glass-panel from global;
+  --tint: var(--lavender);
+}
+
+.placeholder h2 {
+  margin-top: 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.download {
+  composes: glass glass-button from global;
+  --tint: var(--lavender);
+}
+
+.download:disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 639px) {
+  .header,
+  .footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tabs {
+    border-radius: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle input::after {
+    transition: none;
+  }
+}
