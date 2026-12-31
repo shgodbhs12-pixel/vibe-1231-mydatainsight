@@ -24,6 +24,31 @@
   color: var(--muted);
 }
 
+.sessionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.sessionMeta p {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.clearButton {
+  composes: glass glass-button from global;
+  --tint: var(--pink);
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+.clearButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .toggle {
   composes: glass from global;
   --tint: var(--pink);
@@ -34,6 +59,17 @@
   padding: 0 16px 0 10px;
   border-radius: 9999px;
   font-weight: 700;
+}
+
+.toggle span {
+  display: grid;
+  line-height: 1.2;
+}
+
+.toggle small {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
 .toggle input {

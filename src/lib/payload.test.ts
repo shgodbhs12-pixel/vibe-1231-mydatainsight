@@ -16,7 +16,7 @@ describe("GPT 전송 데이터", () => {
     expect(maskValue("010-1234-5678")).toBe("[전화번호]");
   });
 
-  it("원본 전체가 아니라 통계와 샘플 20행만 만든다", () => {
+  it("통계와 전체 행을 만든다", () => {
     const payload = buildAnalyzePayload(rows, ["지역", "매출", "이름", "이메일", "메모"], {
       지역: "category",
       매출: "number",
@@ -25,7 +25,7 @@ describe("GPT 전송 데이터", () => {
       메모: "text",
     });
 
-    expect(payload.sampleRows).toHaveLength(20);
+    expect(payload.sampleRows).toHaveLength(25);
     expect(payload.rowCount).toBe(25);
     expect(payload.columns.find((column) => column.name === "매출")?.mean).toBeGreaterThan(0);
   });

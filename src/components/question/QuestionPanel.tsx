@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { requestAnswer } from "../../lib/askClient";
 import { buildQuestionFacts } from "../../lib/questionFacts";
+import { requestSuggestedQuestions } from "../../lib/suggestClient";
 import { useData } from "../../state/DataContext";
+import { GptConsentBox } from "../gpt/GptConsentBox";
 import styles from "./QuestionPanel.module.css";
 
 function visibleRankings(question: string, rankings: ReturnType<typeof buildQuestionFacts>["rankings"]) {
@@ -14,33 +16,45 @@ function visibleRankings(question: string, rankings: ReturnType<typeof buildQues
   return matched.length > 0 ? matched : rankings.slice(0, 1);
 }
 
-const EXAMPLES = [
-  "가장 눈에 띄는 패턴은 무엇인가요?",
-  "어느 그룹의 수치가 가장 높나요?",
-  "결측이 많은 열은 무엇인가요?",
-];
-
 export function QuestionPanel() {
   const { state, dispatch } = useData();
   const [question, setQuestion] = useState("");
-  const [consent, setConsent] = useState(false);
 
   const facts = useMemo(
     () => buildQuestionFacts(state.rows, state.selectedColumns, state.columnTypes),
     [state.rows, state.selectedColumns, state.columnTypes],
   );
 
+  async function loadSuggestions() {
+    if (state.suggestLoading) return;
+    if (!state.gptConsent) {
+      dispatch({
+        type: "SUGGEST_FAILURE",
+        message: "외부 AI로 선택한 데이터가 전송됩니다. 동의한 뒤 다시 눌러 주세요.",
+      });
+      return;
+    }
+    dispatch({ type: "SUGGEST_START" });
+    try {
+      const questions = await requestSuggestedQuestions(facts);
+      dispatch({ type: "SUGGEST_SUCCESS", questions });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "추천 질문을 만들지 못했습니다.";
+      dispatch({ type: "SUGGEST_FAILURE", message });
+    }
+  }
+
   async function ask(nextQuestion = question) {
     const trimmed = nextQuestion.trim();
-    if (!state.gptEnabled || state.questionLoading) return;
+    if (state.questionLoading) return;
     if (!trimmed) {
       dispatch({ type: "QUESTION_FAILURE", message: "질문을 입력해 주세요." });
       return;
     }
-    if (!consent) {
+    if (!state.gptConsent) {
       dispatch({
         type: "QUESTION_FAILURE",
-        message: "외부 AI로 요약 집계가 전송됩니다. 동의한 뒤 다시 눌러 주세요.",
+        message: "외부 AI로 선택한 데이터가 전송됩니다. 동의한 뒤 다시 질문해 주세요.",
       });
       return;
     }
@@ -70,35 +84,36 @@ export function QuestionPanel() {
         </div>
       </div>
 
-      {!state.gptEnabled && <p>GPT 분석이 꺼져 있습니다. 표, 통계, 차트는 그대로 사용할 수 있습니다.</p>}
+      <GptConsentBox
+        title="GPT 추천 질문"
+        helper="동의 후 GPT 분석을 누르면 이 데이터에 맞는 추천 질문 6개를 먼저 보여 줍니다."
+        loading={state.suggestLoading}
+        loadingText="GPT가 이 데이터에 맞는 추천 질문을 만들고 있습니다. 버튼을 다시 누르지 마세요."
+        error={state.suggestError}
+        onAnalyze={() => void loadSuggestions()}
+      />
 
-      {state.gptEnabled && (
-        <label className={styles.consent}>
-          <input
-            type="checkbox"
-            checked={consent}
-            onChange={(event) => setConsent(event.target.checked)}
-          />
-          외부 AI로 질문과 요약 집계가 전송됨에 동의합니다.
-        </label>
+      {state.suggestedQuestions.length > 0 && (
+        <div className={styles.suggestBox}>
+          <strong>GPT 추천 질문</strong>
+          <div className={styles.examples}>
+            {state.suggestedQuestions.map((example) => (
+              <button
+                key={example}
+                type="button"
+                className={styles.example}
+                disabled={state.questionLoading}
+                onClick={() => {
+                  setQuestion(example);
+                  void ask(example);
+                }}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
-
-      <div className={styles.examples}>
-        {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            className={styles.example}
-            disabled={!state.gptEnabled || state.questionLoading}
-            onClick={() => {
-              setQuestion(example);
-              void ask(example);
-            }}
-          >
-            {example}
-          </button>
-        ))}
-      </div>
 
       <form
         className={styles.form}
@@ -117,13 +132,13 @@ export function QuestionPanel() {
           maxLength={400}
           rows={3}
           placeholder="예: 어느 지역 매출이 가장 높아?"
-          disabled={!state.gptEnabled || state.questionLoading}
+          disabled={state.questionLoading}
           onChange={(event) => setQuestion(event.target.value)}
         />
         <button
           type="submit"
           className={styles.askButton}
-          disabled={!state.gptEnabled || state.questionLoading}
+          disabled={state.questionLoading}
         >
           {state.questionLoading ? "답변 중..." : "질문하기"}
         </button>

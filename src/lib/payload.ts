@@ -62,14 +62,16 @@ function toPayloadColumn(column: DatasetProfile["columns"][number]): PayloadColu
   return payload;
 }
 
-/** GPT에는 선택 열의 통계와 샘플 최대 20행만 보냅니다. */
+export const MAX_GPT_ROWS = 50_000;
+
+/** GPT에는 선택 열의 통계와 전체 행을 보냅니다. 이름·이메일·전화 열은 빼고, 값 속 개인정보도 가립니다. */
 export function buildAnalyzePayload(
   rows: CsvRow[],
   columns: string[],
   types: ColumnTypes,
 ): AnalyzePayload {
   const profile = profileDataset(rows, columns, types);
-  const sampleRows = rows.slice(0, 20).map((row) => {
+  const sampleRows = rows.map((row) => {
     const sample: Record<string, string> = {};
     for (const column of columns) {
       if (isSensitiveColumn(column)) continue;

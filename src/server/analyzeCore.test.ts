@@ -59,9 +59,17 @@ describe("분석 API", () => {
     expect(blocked.status).toBe(429);
   });
 
-  it("샘플이 20행을 넘으면 거절한다", async () => {
+  it("20행이 넘어도 전체 행을 받는다", async () => {
     const response = await handleAnalyzeRequest(
       post({ ...payload, sampleRows: Array.from({ length: 21 }, () => ({ 지역: "서울" })) }),
+      { createInsight: async () => insight },
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("행이 50,000개를 넘으면 거절한다", async () => {
+    const response = await handleAnalyzeRequest(
+      post({ ...payload, sampleRows: Array.from({ length: 50_001 }, () => ({ 지역: "서울" })) }),
       { createInsight: async () => insight },
     );
     expect(response.status).toBe(400);

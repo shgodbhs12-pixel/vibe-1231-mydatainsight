@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateChart, validateChart, type ChartConfig } from "./chart";
+import { aggregateChart, chartPngFileName, recommendCharts, validateChart, type ChartConfig } from "./chart";
 import type { CsvRow } from "./parse";
 import type { ColumnTypes } from "./profile";
 
@@ -70,6 +70,21 @@ describe("차트 집계", () => {
     ]);
   });
 
+  it("버블 차트는 행마다 X, Y, 크기 값을 만든다", () => {
+    const points = aggregateChart(
+      [
+        { 매출: "10", 수량: "1", 할인: "2" },
+        { 매출: "20", 수량: "2", 할인: "4" },
+      ],
+      { type: "bubble", x: "수량", y: "매출", r: "할인", aggregate: "none" },
+      { 매출: "number", 수량: "number", 할인: "number" },
+    );
+    expect(points).toEqual([
+      { x: "1", y: 10, r: 2 },
+      { x: "2", y: 20, r: 4 },
+    ]);
+  });
+
   it("산점도는 행마다 숫자 쌍을 만든다", () => {
     const points = aggregateChart(
       rows,
@@ -81,5 +96,26 @@ describe("차트 집계", () => {
       { x: "2", y: 20 },
       { x: "3", y: 5 },
     ]);
+  });
+});
+
+describe("열 타입 기반 차트 추천", () => {
+  it("범주·날짜·숫자 열에 맞는 차트를 추천한다", () => {
+    const recommendations = recommendCharts(columns, types);
+    expect(recommendations.map((item) => item.config.type)).toEqual(["bar", "pie", "line", "scatter"]);
+    expect(recommendations[0]?.config).toEqual({ type: "bar", x: "지역", y: "매출", aggregate: "sum" });
+    expect(recommendations[2]?.config).toEqual({ type: "line", x: "날짜", y: "매출", aggregate: "sum" });
+  });
+
+  it("숫자 열이 세 개면 버블 차트도 추천한다", () => {
+    const recommendations = recommendCharts(
+      ["매출", "수량", "할인"],
+      { 매출: "number", 수량: "number", 할인: "number" },
+    );
+    expect(recommendations.some((item) => item.config.type === "bubble")).toBe(true);
+  });
+
+  it("PNG 파일 이름에 차트 유형을 넣는다", () => {
+    expect(chartPngFileName(config({ type: "line" }))).toBe("mydatainsight-line.png");
   });
 });

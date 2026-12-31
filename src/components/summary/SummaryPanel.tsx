@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { requestInsight } from "../../lib/analyzeClient";
 import { buildAnalyzePayload } from "../../lib/payload";
 import {
@@ -7,9 +7,11 @@ import {
   type ColumnType,
 } from "../../lib/profile";
 import { useData } from "../../state/DataContext";
+import { GptConsentBox } from "../gpt/GptConsentBox";
 import styles from "./SummaryPanel.module.css";
 
 const TYPE_OPTIONS: ColumnType[] = ["number", "date", "category", "text"];
+const SUMMARY_PAGE_SIZE = 20;
 
 function formatNumber(value: number | undefined) {
   if (value == null || Number.isNaN(value)) return "-";
@@ -18,19 +20,31 @@ function formatNumber(value: number | undefined) {
 
 export function SummaryPanel() {
   const { state, dispatch } = useData();
-  const [consent, setConsent] = useState(false);
+  const [page, setPage] = useState(0);
 
   const profile = useMemo(
     () => profileDataset(state.rows, state.selectedColumns, state.columnTypes),
     [state.rows, state.selectedColumns, state.columnTypes],
   );
+  const pageCount = Math.max(1, Math.ceil(profile.columns.length / SUMMARY_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleColumns = profile.columns.slice(
+    currentPage * SUMMARY_PAGE_SIZE,
+    currentPage * SUMMARY_PAGE_SIZE + SUMMARY_PAGE_SIZE,
+  );
+  const rangeStart = profile.columns.length === 0 ? 0 : currentPage * SUMMARY_PAGE_SIZE + 1;
+  const rangeEnd = Math.min(profile.columns.length, (currentPage + 1) * SUMMARY_PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(0);
+  }, [state.selectedColumns, state.columnTypes]);
 
   async function runGptAnalysis() {
-    if (!state.gptEnabled || state.insightLoading) return;
-    if (!consent) {
+    if (state.insightLoading) return;
+    if (!state.gptConsent) {
       dispatch({
         type: "INSIGHT_FAILURE",
-        message: "외부 AI로 요약 데이터가 전송됩니다. 동의한 뒤 다시 눌러 주세요.",
+        message: "외부 AI로 선택한 데이터가 전송됩니다. 동의한 뒤 다시 눌러 주세요.",
       });
       return;
     }
@@ -61,17 +75,39 @@ export function SummaryPanel() {
           >
             데이터 질문하기
           </button>
-          <button
-            type="button"
-            className={styles.gptButton}
-            disabled={!state.gptEnabled || state.insightLoading}
-            title={state.gptEnabled ? "선택한 열의 통계만 서버로 보냅니다" : "GPT 분석이 꺼져 있습니다"}
-            onClick={() => void runGptAnalysis()}
-          >
-            {state.insightLoading ? "분석 중..." : "GPT 분석"}
-          </button>
         </div>
       </div>
+
+      <GptConsentBox
+        title="GPT 인사이트"
+        helper="동의 후 GPT 분석을 누르면 통계를 바탕으로 요약과 추천을 받습니다."
+        loading={state.insightLoading}
+        loadingText="GPT가 통계를 해석하고 있습니다. 버튼을 다시 누르지 마세요."
+        error={state.insightError}
+        onAnalyze={() => void runGptAnalysis()}
+      >
+        {state.insight && (
+          <div className={styles.insight}>
+            <p className={styles.insightSummary}>{state.insight.summary}</p>
+            <ul className={styles.insightList}>
+              {state.insight.insights.map((item) => (
+                <li key={item.title}>
+                  <strong>{item.title}</strong>
+                  <p>{item.evidence}</p>
+                  <p>{item.action}</p>
+                </li>
+              ))}
+            </ul>
+            {state.insight.warnings.length > 0 && (
+              <ul className={styles.warningList}>
+                {state.insight.warnings.map((warning) => (
+                  <li key={warning}>{warning}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </GptConsentBox>
 
       <div className={styles.cards}>
         <article className={styles.card}>
@@ -110,7 +146,7 @@ export function SummaryPanel() {
             </tr>
           </thead>
           <tbody>
-            {profile.columns.map((column) => (
+            {visibleColumns.map((column) => (
               <tr key={column.name}>
                 <td>{column.name}</td>
                 <td>
@@ -149,48 +185,29 @@ export function SummaryPanel() {
         </table>
       </div>
 
-      <aside className={styles.gptBox}>
-        <h3>GPT 인사이트</h3>
-        {!state.gptEnabled && <p>GPT 분석이 꺼져 있습니다. 통계와 표는 그대로 사용할 수 있습니다.</p>}
-        {state.gptEnabled && (
-          <label className={styles.consent}>
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(event) => setConsent(event.target.checked)}
-            />
-            외부 AI로 요약 데이터(통계와 샘플 최대 20행)가 전송됨에 동의합니다.
-          </label>
-        )}
-        {state.insightLoading && <p>GPT가 통계를 해석하고 있습니다. 버튼을 다시 누르지 마세요.</p>}
-        {state.gptEnabled && state.insightError && (
-          <p className={styles.error} role="alert">
-            {state.insightError}
+      {profile.columns.length > SUMMARY_PAGE_SIZE && (
+        <div className={styles.pager}>
+          <button
+            type="button"
+            className={styles.pageButton}
+            disabled={currentPage === 0}
+            onClick={() => setPage((value) => Math.max(0, value - 1))}
+          >
+            이전 20개
+          </button>
+          <p>
+            {rangeStart}-{rangeEnd} / {profile.columns.length}열
           </p>
-        )}
-        {state.insight && (
-          <div className={styles.insight}>
-            <p>{state.insight.summary}</p>
-            <ul>
-              {state.insight.insights.map((item) => (
-                <li key={item.title}>
-                  <strong>{item.title}</strong>: {item.evidence} → {item.action}
-                </li>
-              ))}
-            </ul>
-            {state.insight.warnings.length > 0 && (
-              <ul>
-                {state.insight.warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-        {state.gptEnabled && !state.insight && !state.insightLoading && !state.insightError && (
-          <p>동의 후 GPT 분석을 누르면 통계를 바탕으로 요약과 추천을 받습니다.</p>
-        )}
-      </aside>
+          <button
+            type="button"
+            className={styles.pageButton}
+            disabled={currentPage >= pageCount - 1}
+            onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))}
+          >
+            다음 20개
+          </button>
+        </div>
+      )}
     </section>
   );
 }

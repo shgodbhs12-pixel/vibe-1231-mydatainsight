@@ -8,10 +8,65 @@
 }
 
 .header p,
-.recommend p,
-.empty {
+.empty,
+.hint {
   margin: 0;
   color: var(--muted);
+}
+
+.consent {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+
+.recommendError {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.gallery {
+  display: grid;
+  gap: 12px;
+}
+
+.galleryTitle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.galleryCard {
+  composes: data-surface from global;
+  display: grid;
+  gap: 4px;
+  padding: 14px 14px 10px;
+  border: 1px solid rgb(255 255 255 / 0.8);
+  border-radius: 16px;
+}
+
+.galleryCard h4 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.galleryCard p {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.chartCompact {
+  padding: 0;
 }
 
 .controls {
@@ -41,9 +96,19 @@
     inset 0 -8px 14px color-mix(in srgb, var(--tint) 24%, transparent);
 }
 
-.generate {
+.generate,
+.download {
   composes: glass glass-button from global;
   --tint: var(--peach);
+}
+
+.download {
+  --tint: var(--lavender);
+}
+
+.download:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .error {
@@ -55,13 +120,6 @@
   color: var(--danger);
 }
 
-.recommendList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
 .recommendButton {
   composes: glass glass-button from global;
   --tint: var(--peach);
@@ -69,7 +127,6 @@
   padding: 0 14px;
 }
 
-.recommend,
 .canvas,
 .chart {
   composes: data-surface from global;
@@ -82,16 +139,45 @@
   font-size: 1rem;
 }
 
+.plot {
+  position: relative;
+  height: 360px;
+}
+
+.plotCompact {
+  position: relative;
+  height: 220px;
+}
+
 .empty {
   min-height: 180px;
   display: grid;
   place-items: center;
 }
 
+@media (max-width: 1023px) {
+  .galleryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 639px) {
+  .galleryGrid {
+    grid-template-columns: 1fr;
+  }
+
   .controls,
   .controls select,
-  .generate {
+  .generate,
+  .download {
     width: 100%;
+  }
+
+  .plot {
+    height: 260px;
+  }
+
+  .plotCompact {
+    height: 220px;
   }
 }

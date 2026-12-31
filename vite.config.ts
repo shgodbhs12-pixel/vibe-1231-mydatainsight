@@ -4,6 +4,8 @@ import { defineConfig, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { handleAnalyzeRequest } from "./src/server/analyzeCore";
 import { handleAskRequest } from "./src/server/askCore";
+import { handleRecommendChartsRequest } from "./src/server/recommendChartsCore";
+import { handleSuggestRequest } from "./src/server/suggestCore";
 
 function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -21,7 +23,12 @@ function analyzeApiPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req: IncomingMessage, res: ServerResponse, next) => {
         const path = req.url?.split("?")[0];
-        if (path !== "/api/analyze" && path !== "/api/ask") {
+        if (
+          path !== "/api/analyze" &&
+          path !== "/api/ask" &&
+          path !== "/api/suggest" &&
+          path !== "/api/recommend-charts"
+        ) {
           next();
           return;
         }
@@ -35,7 +42,13 @@ function analyzeApiPlugin(): Plugin {
           body: req.method === "POST" ? body : undefined,
         });
         const response =
-          path === "/api/ask" ? await handleAskRequest(request) : await handleAnalyzeRequest(request);
+          path === "/api/ask"
+            ? await handleAskRequest(request)
+            : path === "/api/suggest"
+              ? await handleSuggestRequest(request)
+              : path === "/api/recommend-charts"
+                ? await handleRecommendChartsRequest(request)
+                : await handleAnalyzeRequest(request);
         res.statusCode = response.status;
         res.setHeader("Content-Type", "application/json; charset=utf-8");
         res.end(await response.text());

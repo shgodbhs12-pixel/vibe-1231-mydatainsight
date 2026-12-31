@@ -15,8 +15,7 @@
   margin: 0 0 6px;
 }
 
-.header p,
-.gptBox p {
+.header p {
   margin: 0;
   color: var(--muted);
 }
@@ -24,23 +23,28 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .card {
   composes: glass glass-panel from global;
   --tint: var(--lavender);
-  padding: 16px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
+}
+
+.cards .card {
+  padding: 19px;
 }
 
 .card span {
-  color: var(--muted);
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
 .card strong {
-  font-size: 1.4rem;
+  font-size: 1.12rem;
 }
 
 .tableWrap {
@@ -56,10 +60,11 @@
 
 .table th,
 .table td {
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid #eceef3;
   text-align: left;
   white-space: nowrap;
+  line-height: 1.2;
 }
 
 .table th {
@@ -70,7 +75,7 @@
 
 .typeLabel select {
   --tint: var(--lavender);
-  min-height: 36px;
+  min-height: 29px;
   padding: 0 10px;
   border: 2px solid rgb(255 255 255 / 0.72);
   border-radius: 9999px;
@@ -94,6 +99,8 @@
 .gptButton {
   composes: glass glass-button from global;
   --tint: var(--pink);
+  width: 100%;
+  min-height: 48px;
 }
 
 .gptButton:disabled {
@@ -105,7 +112,19 @@
   composes: glass glass-panel from global;
   --tint: var(--pink);
   display: grid;
-  gap: 10px;
+  gap: 14px;
+}
+
+.gptBox h3 {
+  font-size: 1.35rem;
+}
+
+.gptBox p,
+.consent {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.4;
 }
 
 .consent {
@@ -117,11 +136,85 @@
 .error {
   margin: 0;
   color: var(--danger);
+  font-size: 1.125rem;
 }
 
-.insight ul {
-  margin: 8px 0 0;
-  padding-left: 18px;
+.insight {
+  display: grid;
+  gap: 10px;
+}
+
+.insightSummary {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.insightList,
+.warningList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.warningList {
+  gap: 10px;
+}
+
+.insightList li,
+.warningList li {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.72);
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.warningList li {
+  padding: 11px 13px;
+  border-radius: 13px;
+  font-size: 0.96rem;
+  line-height: 1.4;
+}
+
+.insightList strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.25rem;
+}
+
+.insightList p,
+.warningList p {
+  margin: 0;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.pager p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.pageButton {
+  composes: glass glass-button from global;
+  --tint: var(--lavender);
+  min-height: 40px;
+  padding: 0 16px;
+}
+
+.pageButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .srOnly {

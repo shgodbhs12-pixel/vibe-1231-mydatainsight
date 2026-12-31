@@ -8,9 +8,25 @@
 }
 
 .header p,
-.empty {
+.empty,
+.hint {
   margin: 0;
   color: var(--muted);
+}
+
+.suggestBox {
+  display: grid;
+  gap: 10px;
+}
+
+.suggestBox strong {
+  font-size: 1.05rem;
+}
+
+.suggestError {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
 }
 
 .consent {

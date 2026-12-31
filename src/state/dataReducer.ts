@@ -1,6 +1,7 @@
 import type { CsvRow, ParseIssue } from "../lib/parse";
 import type { Insight } from "../lib/insight";
 import { inferColumnTypes, type ColumnType, type ColumnTypes } from "../lib/profile";
+import type { RecommendedChart } from "../lib/recommendedCharts";
 
 export type TabId = "upload" | "table" | "summary" | "chart" | "question";
 
@@ -22,6 +23,7 @@ export type DataState = {
   statusMessage: string;
   search: string;
   gptEnabled: boolean;
+  gptConsent: boolean;
   analysisStarted: boolean;
   columnTypes: ColumnTypes;
   insight: Insight | null;
@@ -30,6 +32,12 @@ export type DataState = {
   questionHistory: QuestionTurn[];
   questionError: string;
   questionLoading: boolean;
+  suggestedQuestions: string[];
+  suggestError: string;
+  suggestLoading: boolean;
+  recommendedCharts: RecommendedChart[];
+  recommendChartsError: string;
+  recommendChartsLoading: boolean;
 };
 
 export type DataAction =
@@ -49,12 +57,22 @@ export type DataAction =
   | { type: "START_ANALYSIS" }
   | { type: "SET_COLUMN_TYPE"; column: string; columnType: ColumnType }
   | { type: "SET_GPT_ENABLED"; enabled: boolean }
+  | { type: "SET_GPT_CONSENT"; consented: boolean }
   | { type: "INSIGHT_START" }
   | { type: "INSIGHT_SUCCESS"; insight: Insight }
   | { type: "INSIGHT_FAILURE"; message: string }
   | { type: "QUESTION_START" }
   | { type: "QUESTION_SUCCESS"; question: string; answer: string; evidence: string[] }
-  | { type: "QUESTION_FAILURE"; message: string };
+  | { type: "QUESTION_FAILURE"; message: string }
+  | { type: "SUGGEST_START" }
+  | { type: "SUGGEST_SUCCESS"; questions: string[] }
+  | { type: "SUGGEST_FAILURE"; message: string }
+  | { type: "RECOMMEND_CHARTS_START" }
+  | { type: "RECOMMEND_CHARTS_SUCCESS"; charts: RecommendedChart[] }
+  | { type: "RECOMMEND_CHARTS_FAILURE"; message: string }
+  | { type: "STORAGE_FAILURE"; message: string }
+  | { type: "RESTORE_SESSION"; state: DataState }
+  | { type: "CLEAR_SESSION" };
 
 export const initialDataState: DataState = {
   tab: "upload",
@@ -68,6 +86,7 @@ export const initialDataState: DataState = {
   statusMessage: "CSV를 올리면 분석을 시작할 수 있어요",
   search: "",
   gptEnabled: true,
+  gptConsent: false,
   analysisStarted: false,
   columnTypes: {},
   insight: null,
@@ -76,6 +95,12 @@ export const initialDataState: DataState = {
   questionHistory: [],
   questionError: "",
   questionLoading: false,
+  suggestedQuestions: [],
+  suggestError: "",
+  suggestLoading: false,
+  recommendedCharts: [],
+  recommendChartsError: "",
+  recommendChartsLoading: false,
 };
 
 export function dataReducer(state: DataState, action: DataAction): DataState {
@@ -118,6 +143,7 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
             : `${action.fileName} · ${action.rows.length.toLocaleString("ko-KR")}행 · ${action.columns.length}열`,
         search: "",
         analysisStarted: false,
+        gptConsent: false,
         columnTypes: {},
         insight: null,
         insightError: "",
@@ -125,6 +151,12 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         questionHistory: [],
         questionError: "",
         questionLoading: false,
+        suggestedQuestions: [],
+        suggestError: "",
+        suggestLoading: false,
+        recommendedCharts: [],
+        recommendChartsError: "",
+        recommendChartsLoading: false,
       };
     case "PARSE_FAILURE":
       return {
@@ -139,6 +171,7 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         fileName: null,
         encoding: null,
         analysisStarted: false,
+        gptConsent: false,
         columnTypes: {},
         insight: null,
         insightError: "",
@@ -146,6 +179,12 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         questionHistory: [],
         questionError: "",
         questionLoading: false,
+        suggestedQuestions: [],
+        suggestError: "",
+        suggestLoading: false,
+        recommendedCharts: [],
+        recommendChartsError: "",
+        recommendChartsLoading: false,
       };
     case "SET_SEARCH":
       return { ...state, search: action.search };
@@ -172,6 +211,12 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         insightError: "",
         questionHistory: [],
         questionError: "",
+        suggestedQuestions: [],
+        suggestError: "",
+        suggestLoading: false,
+        recommendedCharts: [],
+        recommendChartsError: "",
+        recommendChartsLoading: false,
       };
     }
     case "START_ANALYSIS":
@@ -187,6 +232,12 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         insightError: "",
         questionHistory: [],
         questionError: "",
+        suggestedQuestions: [],
+        suggestError: "",
+        suggestLoading: false,
+        recommendedCharts: [],
+        recommendChartsError: "",
+        recommendChartsLoading: false,
         statusMessage: "요약 통계를 계산했습니다. 열 타입은 화면에서 바꿀 수 있습니다.",
       };
     case "SET_COLUMN_TYPE":
@@ -200,10 +251,18 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         insightError: "",
         questionHistory: [],
         questionError: "",
+        suggestedQuestions: [],
+        suggestError: "",
+        suggestLoading: false,
+        recommendedCharts: [],
+        recommendChartsError: "",
+        recommendChartsLoading: false,
         statusMessage: `${action.column} 열 타입을 변경했습니다. GPT 분석은 다시 실행해 주세요.`,
       };
     case "SET_GPT_ENABLED":
       return { ...state, gptEnabled: action.enabled };
+    case "SET_GPT_CONSENT":
+      return { ...state, gptConsent: action.consented };
     case "INSIGHT_START":
       return {
         ...state,
@@ -217,7 +276,7 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         insight: action.insight,
         insightLoading: false,
         insightError: "",
-        statusMessage: "GPT 분석이 끝났습니다. 추천 차트는 차트 탭에서 확인할 수 있습니다.",
+        statusMessage: "GPT 분석이 끝났습니다.",
       };
     case "INSIGHT_FAILURE":
       return {
@@ -250,6 +309,63 @@ export function dataReducer(state: DataState, action: DataAction): DataState {
         questionLoading: false,
         questionError: action.message,
         statusMessage: "질문에 답하지 못했습니다. 표, 통계, 차트는 계속 사용할 수 있습니다.",
+      };
+    case "SUGGEST_START":
+      return {
+        ...state,
+        suggestLoading: true,
+        suggestError: "",
+        statusMessage: "GPT가 추천 질문을 만드는 중입니다...",
+      };
+    case "SUGGEST_SUCCESS":
+      return {
+        ...state,
+        suggestedQuestions: action.questions,
+        suggestLoading: false,
+        suggestError: "",
+        statusMessage: "추천 질문 6개를 만들었습니다.",
+      };
+    case "SUGGEST_FAILURE":
+      return {
+        ...state,
+        suggestLoading: false,
+        suggestError: action.message,
+        statusMessage: "추천 질문을 만들지 못했습니다. 직접 질문할 수 있습니다.",
+      };
+    case "RECOMMEND_CHARTS_START":
+      return {
+        ...state,
+        recommendChartsLoading: true,
+        recommendChartsError: "",
+        statusMessage: "GPT가 추천 차트를 만드는 중입니다...",
+      };
+    case "RECOMMEND_CHARTS_SUCCESS":
+      return {
+        ...state,
+        recommendedCharts: action.charts,
+        recommendChartsLoading: false,
+        recommendChartsError: "",
+        statusMessage: `추천 차트 ${action.charts.length}개를 만들었습니다.`,
+      };
+    case "RECOMMEND_CHARTS_FAILURE":
+      return {
+        ...state,
+        recommendChartsLoading: false,
+        recommendChartsError: action.message,
+        statusMessage: "추천 차트를 만들지 못했습니다. 직접 차트를 생성할 수 있습니다.",
+      };
+    case "STORAGE_FAILURE":
+      return {
+        ...state,
+        statusMessage: action.message,
+      };
+    case "RESTORE_SESSION":
+      return action.state;
+    case "CLEAR_SESSION":
+      return {
+        ...initialDataState,
+        gptEnabled: state.gptEnabled,
+        statusMessage: "로컬 스토리지를 비웠습니다. CSV를 다시 올려 주세요.",
       };
     default:
       return state;

@@ -3,10 +3,10 @@ import { parseInsight, type Insight } from "../lib/insight";
 import type { AnalyzePayload } from "../lib/payload";
 import type { ColumnTypes } from "../lib/profile";
 
-const MAX_BODY_BYTES = 80_000;
+const MAX_BODY_BYTES = 12_000_000;
 const RATE_LIMIT = 8;
 const RATE_WINDOW_MS = 60_000;
-const TIMEOUT_MS = 20_000;
+const TIMEOUT_MS = 60_000;
 
 const cache = new Map<string, Insight>();
 const hits = new Map<string, number[]>();
@@ -36,12 +36,13 @@ const schema = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["type", "x", "y", "aggregate"],
+        required: ["type", "x", "y", "aggregate", "r"],
         properties: {
-          type: { type: "string", enum: ["bar", "line", "pie", "scatter"] },
+          type: { type: "string", enum: ["bar", "line", "pie", "scatter", "bubble"] },
           x: { type: "string" },
           y: { type: "string" },
           aggregate: { type: "string", enum: ["sum", "avg", "count", "none"] },
+          r: { type: ["string", "null"] },
         },
       },
     },
@@ -157,8 +158,8 @@ export async function handleAnalyzeRequest(request: Request, deps: AnalyzeDeps =
   if (!payload || !Array.isArray(payload.columns) || !Array.isArray(payload.sampleRows)) {
     return json(400, { message: "통계와 샘플 데이터가 필요합니다." });
   }
-  if (payload.sampleRows.length > 20) {
-    return json(400, { message: "샘플은 최대 20행까지 보낼 수 있습니다." });
+  if (payload.sampleRows.length > 50_000) {
+    return json(400, { message: "한 번에 보낼 수 있는 행은 최대 50,000행입니다." });
   }
 
   const key = cacheKey(raw);

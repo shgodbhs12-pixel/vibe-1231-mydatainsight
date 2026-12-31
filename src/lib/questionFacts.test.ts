@@ -26,7 +26,7 @@ describe("질문용 집계", () => {
     expect(busan?.metrics.이탈?.rate).toBe(100);
   });
 
-  it("민감 열은 집계 그룹에서 빼고, 원본 샘플은 최대 20행만 둔다", () => {
+  it("민감 열은 집계 그룹에서 빼고, 선택한 행은 모두 둔다", () => {
     const facts = buildQuestionFacts(rows, ["지역", "매출", "이탈", "이메일"], {
       지역: "category",
       매출: "number",

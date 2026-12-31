@@ -1,0 +1,42 @@
+.gptBox {
+  composes: glass glass-panel from global;
+  --tint: var(--pink);
+  display: grid;
+  gap: 14px;
+}
+
+.gptBox h3 {
+  font-size: 1.35rem;
+}
+
+.helper,
+.consent {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.4;
+}
+
+.consent {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+
+.gptButton {
+  composes: glass glass-button from global;
+  --tint: var(--pink);
+  width: 100%;
+  min-height: 48px;
+}
+
+.gptButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 1.125rem;
+}

@@ -2,11 +2,11 @@ import OpenAI from "openai";
 import { parseAnswer, type QuestionAnswer } from "../lib/answer";
 import type { QuestionFacts } from "../lib/questionFacts";
 
-const MAX_BODY_BYTES = 120_000;
+const MAX_BODY_BYTES = 12_000_000;
 const MAX_QUESTION_LENGTH = 400;
 const RATE_LIMIT = 8;
 const RATE_WINDOW_MS = 60_000;
-const TIMEOUT_MS = 20_000;
+const TIMEOUT_MS = 60_000;
 
 const cache = new Map<string, QuestionAnswer>();
 const hits = new Map<string, number[]>();

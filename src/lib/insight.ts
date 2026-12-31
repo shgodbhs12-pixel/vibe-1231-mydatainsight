@@ -14,7 +14,7 @@ export type Insight = {
   charts: ChartConfig[];
 };
 
-const CHART_TYPES: ChartType[] = ["bar", "line", "pie", "scatter"];
+const CHART_TYPES: ChartType[] = ["bar", "line", "pie", "scatter", "bubble"];
 const AGGREGATES: Aggregate[] = ["sum", "avg", "count", "none"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -62,9 +62,10 @@ export function parseInsight(
         const x = asString(item.x);
         const y = asString(item.y);
         const aggregate = asString(item.aggregate) as Aggregate | null;
+        const r = asString(item.r) ?? undefined;
         if (!type || !x || !y || !aggregate) return [];
         if (!CHART_TYPES.includes(type) || !AGGREGATES.includes(aggregate)) return [];
-        const config = { type, x, y, aggregate };
+        const config = r ? { type, x, y, aggregate, r } : { type, x, y, aggregate };
         return validateChart(config, columns, types).ok ? [config] : [];
       })
     : [];
