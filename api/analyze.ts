@@ -1,4 +1,4 @@
-import { handleAnalyzeRequest } from "../src/server/analyzeCore";
+import { handleAnalyzeRequest } from "../src/server/analyzeCore.js";
 
 /** GPT 분석은 최대 60초까지 기다립니다. */
 export const maxDuration = 60;

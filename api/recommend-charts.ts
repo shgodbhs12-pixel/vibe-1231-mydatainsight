@@ -1,4 +1,4 @@
-import { handleRecommendChartsRequest } from "../src/server/recommendChartsCore";
+import { handleRecommendChartsRequest } from "../src/server/recommendChartsCore.js";
 
 /** 추천 차트 생성은 최대 60초까지 기다립니다. */
 export const maxDuration = 60;

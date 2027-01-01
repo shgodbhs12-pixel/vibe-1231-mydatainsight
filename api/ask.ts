@@ -1,4 +1,4 @@
-import { handleAskRequest } from "../src/server/askCore";
+import { handleAskRequest } from "../src/server/askCore.js";
 
 /** GPT 질문은 최대 60초까지 기다립니다. */
 export const maxDuration = 60;

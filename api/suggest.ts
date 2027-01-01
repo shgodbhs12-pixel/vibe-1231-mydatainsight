@@ -1,4 +1,4 @@
-import { handleSuggestRequest } from "../src/server/suggestCore";
+import { handleSuggestRequest } from "../src/server/suggestCore.js";
 
 /** 추천 질문 생성은 최대 60초까지 기다립니다. */
 export const maxDuration = 60;
