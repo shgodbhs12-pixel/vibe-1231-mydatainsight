@@ -3,7 +3,7 @@ import { parseInsight, type Insight } from "../lib/insight";
 import type { AnalyzePayload } from "../lib/payload";
 import type { ColumnTypes } from "../lib/profile";
 
-const MAX_BODY_BYTES = 12_000_000;
+const MAX_BODY_BYTES = 4_500_000;
 const RATE_LIMIT = 8;
 const RATE_WINDOW_MS = 60_000;
 const TIMEOUT_MS = 60_000;
@@ -94,7 +94,7 @@ async function defaultCreateInsight(payload: AnalyzePayload): Promise<unknown> {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   const model = process.env.OPENAI_MODEL?.trim();
   if (!apiKey || apiKey === "undefined") {
-    throw new Error("서버에 OPENAI_API_KEY가 없습니다. .env에 키를 넣고 서버를 다시 시작해 주세요.");
+    throw new Error("서버에 OPENAI_API_KEY가 없습니다. 로컬은 .env, Vercel은 환경 변수에 키를 넣어 주세요.");
   }
   if (!model || model === "undefined") {
     throw new Error("서버에 OPENAI_MODEL이 없습니다. 사용할 모델 이름을 환경변수로 지정해 주세요.");

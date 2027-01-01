@@ -19,7 +19,9 @@ export async function requestInsight(
     const message =
       data && typeof data === "object" && "message" in data && typeof data.message === "string"
         ? data.message
-        : "GPT 분석에 실패했습니다.";
+        : response.status === 413
+          ? "전송 데이터가 너무 큽니다. 선택 열을 줄인 뒤 다시 시도해 주세요."
+          : "GPT 분석에 실패했습니다.";
     throw new Error(message);
   }
 

@@ -19,7 +19,9 @@ export async function requestRecommendedCharts(
     const message =
       data && typeof data === "object" && "message" in data && typeof data.message === "string"
         ? data.message
-        : "추천 차트를 만들지 못했습니다.";
+        : response.status === 413
+          ? "전송 데이터가 너무 큽니다. 선택 열을 줄인 뒤 다시 시도해 주세요."
+          : "추천 차트를 만들지 못했습니다.";
     throw new Error(message);
   }
 

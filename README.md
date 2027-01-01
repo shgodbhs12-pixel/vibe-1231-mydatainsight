@@ -2,7 +2,7 @@
 
 CSV 파일을 올리면 표, 요약 통계, 차트를 보여 주고, 동의한 경우에만 GPT가 해석과 질문에 답하는 웹앱입니다. 숫자는 브라우저에서 계산하고, GPT는 그 결과를 설명합니다.
 
-이 저장소는 코드 업로드용입니다. OpenAI API를 쓰므로 실제 서비스 배포는 하지 않았습니다. 로컬에서 실행해 주세요.
+로컬에서도 실행할 수 있고, Vercel에도 배포할 수 있습니다. OpenAI API 키는 브라우저가 아니라 서버 환경 변수에만 넣습니다.
 
 ## 웹앱 준비
 
@@ -27,6 +27,27 @@ npm run dev
 ```
 
 브라우저에서 안내된 주소로 접속한 뒤 CSV를 올립니다. 예제 파일은 `data-churn-s100.csv`, `sample_sales.csv`입니다.
+
+## Vercel 배포
+
+이 앱은 화면(Vite)과 GPT용 서버 함수(`api/`)를 함께 올립니다.
+
+1. 코드를 GitHub 저장소에 올립니다. `.env`는 올리지 않습니다.
+2. [Vercel](https://vercel.com)에 로그인한 뒤 **Add New Project**로 저장소를 가져옵니다.
+3. 저장소 맨 바깥에 `package.json`이 없고 안쪽 폴더 `vibe-1231-mydatainsight-master`에 있다면, **Root Directory**를 그 안쪽 폴더로 지정합니다. 이 프로젝트는 바깥 폴더에서도 배포되도록 맞춰 두었습니다.
+4. Framework는 Vite, Build Command는 `npm run build`, Output Directory는 `dist`입니다.
+5. **Environment Variables**에 아래 두 값을 넣습니다. 이름 앞에 `VITE_`를 붙이면 안 됩니다.
+
+```env
+OPENAI_API_KEY=여기에_키
+OPENAI_MODEL=gpt-4o-mini
+```
+
+6. **Deploy**를 누릅니다.
+
+배포가 끝나면 Vercel이 알려 주는 주소로 접속합니다. 키를 나중에 바꿨다면 다시 배포해야 새 값이 적용됩니다.
+
+키가 없거나 GPT가 실패해도 표, 통계, 차트는 그대로 동작합니다. GPT 요청은 한 번에 약 4.5MB까지 보낼 수 있습니다. 파일이 크면 분석할 열을 줄여 주세요.
 
 ## 웹앱 사용 순서
 
@@ -67,7 +88,8 @@ pip install -r requirements.txt
 |---|---|
 | `src/` | 웹앱 화면과 계산 코드 |
 | `api/` | GPT 분석·질문·추천 차트 서버 API |
-| `.env.example` | 환경 변수 예시. 실제 키는 `.env`에만 넣습니다 |
+| `vercel.json` | Vercel 배포 설정 |
+| `.env.example` | 환경 변수 예시. 실제 키는 `.env` 또는 Vercel 환경 변수에만 넣습니다 |
 | `csv_data_analysis.ipynb` | 분석 노트북 |
 | `data-churn-s100.csv` | 고객 이탈 예제 데이터 (100행) |
 | `sample_sales.csv` | 한글 매출 예제 데이터 |
